@@ -5,12 +5,10 @@ import XCTest
 @MainActor
 final class StatusBarMenuTests: XCTestCase {
     private var hardware: ScriptedHeadsetHardware!
-    private var driver: QuietUserDriver!
 
     override func setUp() async throws {
         _ = NSApplication.shared
         hardware = ScriptedHeadsetHardware()
-        driver = QuietUserDriver()
     }
 
     func testRowsResizeWhenLinkWarmSubtitleComesAndGoesWhileOpen() {
@@ -59,19 +57,9 @@ final class StatusBarMenuTests: XCTestCase {
         }
     }
 
-    func testHeaderAndDeviceRowsStretchWhenTheUpdateRowWidensTheMenu() {
-        let menu = makeMenu(makeController())
-        driver.handleUpdateFound(version: "1.2.0", stage: .notDownloaded, reply: { _ in })
-
-        whileOpen(menu) { [self] in
-            XCTAssertGreaterThan(menuScrollView()?.bounds.width ?? 0, 340, "the update row should widen the menu")
-            assertCustomRowsFillMenu(menu)
-        }
-    }
-
     func testMenuBarIconFitsTheMenuBarInEveryState() throws {
         let controller = makeController()
-        let updater = Updater(driver: driver, startSparkle: false)
+        let updater = Updater()
         let ui = StatusBarMenuController(controller: controller, updater: updater)
         addTeardownBlock { NSStatusBar.system.removeStatusItem(ui.statusItem) }
         let button = try XCTUnwrap(ui.statusItem.button)
@@ -82,17 +70,13 @@ final class StatusBarMenuTests: XCTestCase {
         waitUntil("48 kHz High Stereo") { controller.state == .activeHighStereo }
         runUntilMenuRelayout()
         assertIconFits(button, "active")
-
-        driver.handleUpdateFound(version: "1.2.0", stage: .notDownloaded, reply: { _ in })
-        runUntilMenuRelayout()
-        assertIconFits(button, "active with update dot")
     }
 
     func testStatusBarButtonClearsHighlightAndCanReopenAfterClosing() throws {
         let controller = makeController()
         let ui = StatusBarMenuController(
             controller: controller,
-            updater: Updater(driver: driver, startSparkle: false)
+            updater: Updater()
         )
         addTeardownBlock { NSStatusBar.system.removeStatusItem(ui.statusItem) }
         let button = try XCTUnwrap(ui.statusItem.button)
@@ -149,7 +133,7 @@ final class StatusBarMenuTests: XCTestCase {
     private func makeMenu(_ controller: AirbandController) -> NSMenu {
         let ui = StatusBarMenuController(
             controller: controller,
-            updater: Updater(driver: driver, startSparkle: false)
+            updater: Updater()
         )
         addTeardownBlock { NSStatusBar.system.removeStatusItem(ui.statusItem) }
         return ui.menu

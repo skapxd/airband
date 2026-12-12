@@ -480,38 +480,6 @@ final class StatusBarMenuController: NSObject, NSMenuDelegate {
 
         sub.addItem(.separator())
 
-        let checkItem = NSMenuItem(
-            title: L10n.text("Check for Updates…"),
-            action: #selector(checkForUpdates),
-            keyEquivalent: ""
-        )
-        checkItem.target = self
-        checkItem.isEnabled = updater.isRunning && updater.canCheckForUpdates
-        checkItem.subtitle = updateCheckSubtitle
-        sub.addItem(checkItem)
-
-        let autoCheck = NSMenuItem(
-            title: L10n.text("Check for Updates Automatically"),
-            action: #selector(toggleAutoCheckUpdates),
-            keyEquivalent: ""
-        )
-        autoCheck.target = self
-        autoCheck.isEnabled = updater.isRunning
-        autoCheck.state = updater.checksAutomatically ? .on : .off
-        sub.addItem(autoCheck)
-
-        let autoInstall = NSMenuItem(
-            title: L10n.text("Install Updates Automatically"),
-            action: #selector(toggleAutoInstallUpdates),
-            keyEquivalent: ""
-        )
-        autoInstall.target = self
-        autoInstall.isEnabled = updater.isRunning
-        autoInstall.state = updater.installsAutomatically ? .on : .off
-        sub.addItem(autoInstall)
-
-        sub.addItem(.separator())
-
         let setupGuide = NSMenuItem(
             title: L10n.text("Setup Guide…"),
             action: #selector(openSetupGuide),
